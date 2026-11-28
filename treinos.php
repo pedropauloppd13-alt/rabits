@@ -133,6 +133,9 @@
                     <h2><?= htmlspecialchars($ficha['nome']) ?></h2>
                     <p class="text-muted">Atividades desta ficha</p>
                 </div>
+                <a href="executar-treino.php?ficha_id=<?= $ficha_id ?>" class="btn btn-primary" type="button" id="iniciar">
+                    Iniciar Treino
+                </a>
             </div>
             <!-- Cards -->
 
@@ -147,9 +150,6 @@
                 <img src="images/icones/plus-lg2.svg" class="card-img-top" alt="+">
             </a>
         </div>
-        <a href="executar-treino.php?ficha_id=<?= $ficha_id ?>" class="btn btn-primary" type="button" id="iniciar">
-            Iniciar Treino
-        </a>
     </main>
 </body>
 <script>

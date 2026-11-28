@@ -1,18 +1,11 @@
-console.log('1 - executar-treino.js carregado!');
-
-console.log('2 - fichaId:', typeof fichaId !== 'undefined' ? fichaId : 'NÃO DEFINIDO');
-
 $(document).ready(function() {
-
-    console.log('3 - Documento pronto!');
 
     let atividades = [];
     let totalEtapas = 0;
     let etapasConcluidas = 0;
     let cronometro = null;
 
-    // VERIFICAR ELEMENTOS DO HTML
-    console.log('4 - Verificando elementos HTML...');
+    //VERIFICAR HTML
 
     const elementos = [
         '#lista-exercicios',
@@ -30,19 +23,8 @@ $(document).ready(function() {
         '#finalizar-treino'
     ];
 
-    elementos.forEach(function(seletor) {
-        console.log(
-            seletor,
-            $(seletor).length > 0 ? 'ENCONTRADO' : 'NÃO ENCONTRADO'
-        );
-    });
-
-    // CARREGAR TREINO
+    //CARREGAR TREINO
     function carregarTreino() {
-
-        console.log('5 - Iniciando requisição AJAX...');
-        console.log('Ficha solicitada:', fichaId);
-
         $.ajax({
             url: 'backend/executar-treino.php',
             method: 'GET',
@@ -52,31 +34,17 @@ $(document).ready(function() {
             dataType: 'json',
 
             success: function(response) {
-
-                console.log('6 - AJAX concluído!');
-                console.log('Resposta completa:', response);
-
-                console.log('Sucesso:', response.sucesso);
-                console.log('Ficha:', response.ficha);
-                console.log('Atividades:', response.atividades);
-
                 if (!response.sucesso) {
-                    console.error('Erro retornado pelo PHP:', response.mensagem);
                     alert(response.mensagem || 'Não foi possível carregar o treino.');
                     return;
                 }
 
                 if (!Array.isArray(response.atividades)) {
-                    console.error('A propriedade atividades não é um array!');
                     alert('Formato de resposta inválido do servidor.');
                     return;
                 }
 
                 atividades = response.atividades;
-
-                console.log('7 - Quantidade de atividades:', atividades.length);
-                console.log('Primeira atividade:', atividades[0]);
-
                 $('#nome-ficha').text(response.ficha.nome);
                 $('#nome-treino').text('TREINO');
 
@@ -91,44 +59,9 @@ $(document).ready(function() {
 
                 renderizarAtividades();
                 atualizarProgresso();
-
-                console.log(
-                    '8 - Cards criados:',
-                    $('#lista-exercicios .exercicio').length
-                );
-
-                console.log(
-                    '9 - Botões criados:',
-                    $('#lista-exercicios .serie').length
-                );
-
-                console.log(
-                    '10 - HTML gerado:',
-                    $('#lista-exercicios').html()
-                );
-
-                console.log(
-                    '11 - Lista visível:',
-                    $('#lista-exercicios').is(':visible')
-                );
-
-                console.log(
-                    '12 - Dimensões da lista:',
-                    $('#lista-exercicios').get(0).getBoundingClientRect()
-                );
-
-                console.log('13 - Treino carregado com sucesso!');
-
             },
 
             error: function(xhr, status, error) {
-
-                console.error('ERRO NO AJAX!');
-                console.error('Status:', status);
-                console.error('Erro:', error);
-                console.error('Código HTTP:', xhr.status);
-                console.error('Resposta do servidor:', xhr.responseText);
-
                 let mensagem = 'Erro ao carregar treino.';
 
                 if (xhr.responseJSON && xhr.responseJSON.mensagem) {
@@ -140,11 +73,8 @@ $(document).ready(function() {
         });
     }
 
-    // RENDERIZAR ATIVIDADES
+    //RENDERIZAR ATIVIDADES
     function renderizarAtividades() {
-
-        console.log('RENDERIZANDO ATIVIDADES...');
-
         const lista = $('#lista-exercicios');
 
         lista.empty();
@@ -153,9 +83,6 @@ $(document).ready(function() {
         etapasConcluidas = 0;
 
         atividades.forEach(function(atividade, indice) {
-
-            console.log('Renderizando atividade:', atividade);
-
             atividade.concluida = false;
 
             const porTempo =
@@ -196,7 +123,6 @@ $(document).ready(function() {
             const series = card.find('.series');
 
             if (porTempo) {
-
                 series.append(`
                     <button type="button"
                         class="serie"
@@ -204,11 +130,9 @@ $(document).ready(function() {
                         Concluir atividade
                     </button>
                 `);
-
             } else {
 
                 for (let i = 1; i <= quantidade; i++) {
-
                     series.append(`
                         <button type="button"
                             class="serie"
@@ -217,21 +141,16 @@ $(document).ready(function() {
                             ${i}
                         </button>
                     `);
-
                 }
             }
-
             lista.append(card);
-
         });
 
         $('#contador-atividade').text(`1/${atividades.length}`);
         $('#atividade-progresso').text(`0/${totalEtapas}`);
-
-        console.log('Renderização finalizada!');
     }
 
-    // ATUALIZAR PROGRESSO
+    //ATUALIZAR PROGRESSO
     function atualizarProgresso() {
 
         const porcentagem = totalEtapas > 0 ?
@@ -261,7 +180,7 @@ $(document).ready(function() {
         );
     }
 
-    // CONCLUIR SÉRIE OU ATIVIDADE
+    //CONCLUIR SÉRIE OU ATIVIDADE
     $('#lista-exercicios').on('click', '.serie', function() {
 
         const botao = $(this);
@@ -305,14 +224,34 @@ $(document).ready(function() {
         }
     });
 
-    // CRONÔMETRO DE DESCANSO
+
+    //ATUALIZAR BORDA DO CRONÔMETRO
+    function atualizarProgressoDescanso(restante, total) {
+
+        const decorrido = total - restante;
+
+        const porcentagem = total > 0 ?
+            Math.min(100, Math.max(0, (decorrido / total) * 100)) :
+            100;
+
+        $('.cronometro-circulo').css(
+            '--progresso-descanso',
+            `${porcentagem}%`
+        );
+    }
+
+
+    //CRONÔMETRO DE DESCANSO
     function iniciarDescanso(segundos) {
 
-        let restante = segundos;
+        let restante = Number(segundos);
+        const duracaoTotal = restante;
 
         clearInterval(cronometro);
 
         $('#descanso-overlay').prop('hidden', false);
+
+        atualizarProgressoDescanso(restante, duracaoTotal);
 
         $('#cronometro-descanso').text(
             String(restante).padStart(2, '0')
@@ -320,34 +259,35 @@ $(document).ready(function() {
 
         cronometro = setInterval(function() {
 
-            restante--;
-
+            restante = Math.max(0, restante - 1);
             $('#cronometro-descanso').text(
                 String(restante).padStart(2, '0')
             );
+            atualizarProgressoDescanso(restante, duracaoTotal);
 
             if (restante <= 0) {
                 encerrarDescanso();
             }
-
         }, 1000);
     }
 
-    // ENCERRAR DESCANSO
+    //ENCERRAR DESCANSO
     function encerrarDescanso() {
 
         clearInterval(cronometro);
         cronometro = null;
 
         $('#descanso-overlay').prop('hidden', true);
+        atualizarProgressoDescanso(0, 0);
     }
 
-    // PULAR DESCANSO
+
+    //PULAR DESCANSO
     $('#pular-descanso').click(function() {
         encerrarDescanso();
     });
 
-    // FECHAR TREINO
+    //FECHAR TREINO
     $('#fechar-treino').click(function() {
 
         if (confirm('Deseja sair do treino?')) {
@@ -356,24 +296,19 @@ $(document).ready(function() {
         }
     });
 
-    // FINALIZAR TREINO
+    //FINALIZAR TREINO
     $('#finalizar-treino').click(function() {
 
         if (confirm('Deseja finalizar o treino?')) {
-
             encerrarDescanso();
-
             alert(
                 `Treino finalizado!\n${etapasConcluidas} de ${totalEtapas} etapas concluídas.`
             );
-
             window.location.href = 'fichas.php';
         }
     });
 
-    // INICIAR
-    console.log('14 - Chamando carregarTreino()...');
-
+    //INICIAR
     if (typeof fichaId === 'undefined') {
         console.error('ERRO: fichaId não foi definido pelo PHP!');
         alert('Erro: ID da ficha não foi recebido.');

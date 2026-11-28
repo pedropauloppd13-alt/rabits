@@ -1,0 +1,189 @@
+main #loggout {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 0.75rem;
+}
+
+main #loggout .btn {
+    min-width: 90px;
+    border-radius: 11px;
+    font-weight: 650;
+    background: var(--cor-sec);
+}
+
+main #loggout .btn:hover {
+    transform: translateY(5px);
+    background: var(--cor-ter);
+}
+
+main>.container {
+    display: grid !important;
+    width: min(100%, 920px);
+    grid-template-columns: minmax(150px, 240px) minmax(0, 420px);
+    justify-content: center;
+    align-items: center;
+    column-gap: clamp(1rem, 4vw, 2.5rem);
+    row-gap: 1rem;
+    padding: clamp(0.5rem, 2vw, 1.5rem) 0 2rem;
+    box-sizing: border-box;
+}
+
+main>.container>.row {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+main>.container>.row>div {
+    width: 100%;
+    padding: 0;
+}
+
+#ft-perfil {
+    display: block;
+    width: clamp(150px, 24vw, 240px);
+    height: clamp(150px, 24vw, 240px);
+    margin: 0 auto;
+    border: 4px solid var(--cor-pri);
+    border-radius: 50%;
+    background: #ffffff;
+    object-fit: cover;
+    box-shadow: 0 12px 26px rgba(28, 61, 78, 0.12);
+}
+
+.dados {
+    position: relative;
+    display: flex;
+    width: min(100%, 420px);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.65rem;
+    margin: 0 !important;
+    padding: 1.5rem 1.5rem;
+    border: 2px solid var(--cor-pri);
+    border-radius: 24px;
+    background: var(--cor-quar);
+    color: #ffffff;
+    text-align: left;
+    box-shadow: var(--rabits-shadow);
+}
+
+.dados .texto {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.15rem;
+    text-align: left;
+}
+
+.dados .texto br {
+    display: none;
+}
+
+.dados .tag-text {
+    display: block;
+    margin: 0;
+    color: var(--cor-pri);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    line-height: 1.3;
+}
+
+.dados .edit-perfil {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 30px;
+    padding: 0.15rem 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+    font-weight: 600;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+}
+
+.dados .edit-perfil:disabled {
+    opacity: 1;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+}
+
+.dados .edit-perfil:not(:disabled) {
+    border-bottom-color: rgba(255, 255, 255, 0.65);
+}
+
+.dados .edit-perfil:focus-visible {
+    border-bottom-color: #ffffff;
+    outline: 0;
+}
+
+#edit-perfil {
+    position: static;
+    align-self: flex-end;
+    display: flex;
+    flex-shrink: 0;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.2rem;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    transition: background-color 180ms ease, transform 180ms ease;
+}
+
+#edit-perfil:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.27);
+}
+
+#edit-perfil img {
+    display: block;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+@media (max-width: 991.98px) {
+    main>.container {
+        grid-template-columns: minmax(0, 1fr);
+        width: min(100%, 480px);
+        justify-items: center;
+        row-gap: 1rem;
+    }
+    main>.container>.row {
+        display: flex;
+        justify-content: center;
+    }
+    #ft-perfil {
+        width: clamp(130px, 24vw, 190px);
+        height: auto;
+        aspect-ratio: 1;
+    }
+    .dados {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    main>.container {
+        padding-inline: 0.75rem;
+    }
+    .dados {
+        padding: 1.2rem 1.1rem;
+        border-radius: 20px;
+    }
+}

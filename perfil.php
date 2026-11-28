@@ -11,7 +11,7 @@ include 'backend/login-check.php';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="styles/minhas-cores-claro.css">
     <link rel="stylesheet" href="styles/style.css">
-    <link rel="stylesheet" href="styles/style-perfil.css">
+    <link rel="stylesheet" href="styles/perfil.css">
     <script src="scripts/jquery-4.0.0.min.js"></script>
 
 </head>

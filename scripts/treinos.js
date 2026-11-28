@@ -17,7 +17,7 @@ $(document).ready(function() {
         }
     });
 
-    //LIMPAR
+    //LIMPAR FORM
     function limparFormulario() {
         $('#nome-atividade').val('');
         $('#descricao').val('');
@@ -29,14 +29,16 @@ $(document).ready(function() {
 
         $('input[name="tipo"]').prop('checked', false);
 
-        $('#config-series, #config-tempo').hide();
+        $('.config-serie, .config-tempo').hide();
 
         atividadeEditando = null;
+
         $('#salvar').text('Salvar atividade');
     }
 
-    //LISTAR ATIV
+    // LISTAR ATIVIDADES
     function carregarAtividades() {
+
         $.ajax({
             url: 'backend/treinos.php',
             method: 'GET',
@@ -53,22 +55,31 @@ $(document).ready(function() {
                 }
 
                 container.find('.atividade-card').remove();
-
                 response.atividades.forEach(function(atividade) {
 
                     const card = $(`
                         <div class="card atividade-card">
-                            <div class="card-body">
-                                <h5 class="card-title"></h5>
-                                <p class="card-text"></p>
-                                <p class="atividade-descricao"></p>
 
-                                <div class="d-flex gap-2 mt-3">
-                                    <button type="button" class="btn btn-primary btn-sm editar-atividade">
+                            <div class="card-body">
+
+                                <h5 class="card-title"></h5>
+
+                                <p class="atividade-descricao">
+                                    <strong>Descrição:</strong>
+                                    <span class="descricao-texto"></span>
+                                </p>
+
+                                <div class="atividade-detalhes"></div>
+
+                                <div class="atividade-acoes">
+
+                                    <button type="button"
+                                        class="btn btn-primary btn-sm editar-atividade">
                                         Editar
                                     </button>
 
-                                    <button type="button" class="btn btn-danger btn-sm excluir-atividade">
+                                    <button type="button"
+                                        class="btn btn-danger btn-sm excluir-atividade">
                                         Excluir
                                     </button>
                                 </div>
@@ -76,36 +87,62 @@ $(document).ready(function() {
                         </div>
                     `);
 
+                    //IDENTIFICAÇÃO
                     card.attr('data-id', atividade.id);
+
                     card.find('.card-title').text(atividade.nome);
 
-                    let config = '';
+                    //DESCRIÇÃO
+                    card.find('.descricao-texto').text(
+                        atividade.descricao && atividade.descricao.trim() ?
+                        atividade.descricao.trim() :
+                        'Não informada'
+                    );
+                    const detalhes = card.find('.atividade-detalhes');
 
-                    if (atividade.series !== null) {
-                        config += `Séries: ${atividade.series} `;
+                    //TEMPO
+                    if (
+                        atividade.tempo != null &&
+                        atividade.tempo !== ''
+                    ) {
+                        detalhes.append(
+                            $('<p>')
+                            .addClass('atividade-meta')
+                            .text(`Tempo: ${atividade.tempo} segundos`)
+                        );
                     }
-
-                    if (atividade.repeticoes !== null) {
-                        config += `Repetições: ${atividade.repeticoes} `;
+                    //SÉRIES E REPETIÇÕES
+                    if (
+                        atividade.series != null &&
+                        atividade.series !== '' &&
+                        atividade.repeticoes != null &&
+                        atividade.repeticoes !== ''
+                    ) {
+                        detalhes.append(
+                            $('<p>')
+                            .addClass('atividade-meta')
+                            .text(
+                                `Séries: ${atividade.repeticoes} repetições / ${atividade.series} séries`
+                            )
+                        );
                     }
-
-                    if (atividade.tempoDescansoSegundos !== null) {
-                        config += `Descanso: ${atividade.tempoDescansoSegundos} seg `;
+                    //PESO
+                    if (
+                        atividade.peso != null &&
+                        atividade.peso !== ''
+                    ) {
+                        detalhes.append(
+                            $('<p>')
+                            .addClass('atividade-meta')
+                            .text(`Peso: ${atividade.peso} kg`)
+                        );
                     }
-
-                    if (atividade.tempo !== null) {
-                        config += `Duração: ${atividade.tempo} seg `;
-                    }
-
-                    if (atividade.peso !== null) {
-                        config += `Peso: ${atividade.peso} kg`;
-                    }
-
-                    card.find('.card-text').text(config);
-                    card.find('.atividade-descricao').text(atividade.descricao || '');
-
+                    //ARMAZENAR DADOS
                     card.data('atividade', atividade);
+
+                    //ADD CARD
                     $('#criar-atividade-card').before(card);
+
                 });
             },
 
@@ -129,27 +166,50 @@ $(document).ready(function() {
         const atividade = card.data('atividade');
 
         limparFormulario();
+
         atividadeEditando = atividade.id;
 
         $('#nome-atividade').val(atividade.nome);
         $('#descricao').val(atividade.descricao || '');
-        $('#peso-atividade').val(atividade.peso ? atividade.peso : '');
 
-        if (atividade.tempo !== null && atividade.tempo !== '') {
-            $('#tempo').prop('checked', true).trigger('change');
+        //PESO
+        $('#peso').val(
+            atividade.peso != null ? atividade.peso : ''
+        );
+
+        //CONFIGs POR TEMPO
+        if (
+            atividade.tempo != null &&
+            atividade.tempo !== ''
+        ) {
+            $('#tempo')
+                .prop('checked', true)
+                .trigger('change');
             $('#tempo-atividade').val(atividade.tempo);
         } else {
-            $('#series').prop('checked', true).trigger('change');
-            $('#quantidade-series').val(atividade.series ? atividade.series : '');
-            $('#quantidade-repeticoes').val(atividade.repeticoes ? atividade.repeticoes : '');
-            $('#descanso-series').val(atividade.tempoDescansoSegundos ? atividade.tempoDescansoSegundos : '');
-        }
 
+            // CONFIGURAÇÃO POR SÉRIES
+            $('#series')
+                .prop('checked', true)
+                .trigger('change');
+            $('#quantidade-series').val(
+                atividade.series != null ? atividade.series : ''
+            );
+            $('#quantidade-repeticoes').val(
+                atividade.repeticoes != null ? atividade.repeticoes : ''
+            );
+            $('#descanso-series').val(
+                atividade.tempoDescansoSegundos != null ?
+                atividade.tempoDescansoSegundos :
+                ''
+            );
+        }
         $('#salvar').text('Atualizar atividade');
+
         modal.show();
     });
 
-    //EXCLUIR ATIVIDADE
+    // EXCLUIR ATIVIDADE
     container.on('click', '.excluir-atividade', function() {
 
         const card = $(this).closest('.atividade-card');
@@ -182,20 +242,19 @@ $(document).ready(function() {
         });
     });
 
-
-    //SALVAR ATIVIDADE
+    //SALVAR/ATUALIZAR ATIVIDADE
     $('#salvar').click(function() {
+
         const tipo = $('input[name="tipo"]:checked').val();
 
         const dados = {
             acao: atividadeEditando ? 'editar' : 'criar',
+
             id: atividadeEditando,
             ficha_id: fichaId,
             tipo: tipo,
-
             nome: $('#nome-atividade').val().trim(),
             descricao: $('#descricao').val().trim(),
-
             series: tipo === 'series' ?
                 $('#quantidade-series').val() : null,
             repeticoes: tipo === 'series' ?
@@ -207,11 +266,13 @@ $(document).ready(function() {
             peso: $('#peso').val() || null
         };
 
+        //VALIDAR NOME
         if (!dados.nome) {
             alert('Informe o nome da atividade.');
             return;
         }
 
+        //VALIDAR TIPO
         if (!tipo) {
             alert('Selecione Séries ou Tempo.');
             return;
@@ -228,6 +289,7 @@ $(document).ready(function() {
                     alert('Erro: ' + response.mensagem);
                     return;
                 }
+
                 modal.hide();
                 limparFormulario();
                 carregarAtividades();
@@ -235,7 +297,6 @@ $(document).ready(function() {
 
             error: function(xhr) {
                 const resposta = xhr.responseJSON;
-
                 alert(
                     resposta && resposta.mensagem ?
                     resposta.mensagem :
@@ -246,4 +307,5 @@ $(document).ready(function() {
     });
 
     carregarAtividades();
+
 });
