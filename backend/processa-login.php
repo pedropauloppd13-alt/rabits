@@ -21,6 +21,11 @@ try {
     $stmt->execute([':email' => $email]);
     $usuario = $stmt->fetch();
 
+    $sql = "SELECT * FROM ofensiva WHERE usuario_id = :usuario_id";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':usuario_id' => $usuario['id']]);
+    $ofensiva = $stmt->fetch();
+
     if (!$usuario || !password_verify($senha, $usuario['senha'])) {
         exit('E-mail ou senha incorretos!');
     }
@@ -31,6 +36,8 @@ try {
     $_SESSION['data_nascimento'] = $usuario['dataNascimento'];
     $_SESSION['usuario_peso'] = $usuario['pesoCorporal'];
     $_SESSION['usuario_altura'] = $usuario['altura'];
+    $_SESSION['ofensiva_atual'] = $ofensiva['ofensivaAtual'];
+    $_SESSION['ofensiva_recorde'] = $ofensiva['recorde'];
         
     echo 'sucesso';
 

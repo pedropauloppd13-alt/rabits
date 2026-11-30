@@ -28,20 +28,29 @@ function atualiza_ofensiva(){
             $sql = "INSERT INTO dia_has_ofensiva (dia_treino, ofensiva_id) VALUES (CURDATE(), :ofensiva_id)";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+
+            $sql = "SELECT * FROM dia_has_ofensiva WHERE dia_treino > CURDATE()- 
+            INTERVAL (SELECT intervaloDias FROM ofensiva WHERE id = :ofensiva_id) DAY AND ofensiva_id = :ofensiva_id";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+            if( $stmt->rowCount() > 0) {
+                $sql = "UPDATE ofensiva SET ofensivaAtual = ofensivaAtual + 1 WHERE id = :ofensiva_id";
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+                $sql = "UPDATE ofensiva SET recorde = ofensivaAtual WHERE id = :ofensiva_id AND ofensivaAtual >= recorde";
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+            } else {
+                $sql = "UPDATE ofensiva SET ofensivaAtual = 0 WHERE id = :ofensiva_id";
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+            }
         } 
     } catch (PDOException $e) {
         responder(false, 'Erro ao atualizar os dias da ofensiva.');
     }
 
-    $sql = "SELECT * FROM dia_has_ofensiva WHERE dia_treino > CURDATE()- 
-    INTERVAL (SELECT intervaloDias FROM ofensiva WHERE id = :ofensiva_id) DAY AND ofensiva_id = :ofensiva_id";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([':ofensiva_id' => $ofensiva_id]);
-    if( $stmt->rowCount() > 0) {
-        $sql = "UPDATE ofensiva SET ofensivaAtual = ofensivaAtual + 1 WHERE id = :ofensiva_id";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([':ofensiva_id' => $ofensiva_id]);
-    }
+    
 }
 
 // FUNÇÃO DE RESPOSTA

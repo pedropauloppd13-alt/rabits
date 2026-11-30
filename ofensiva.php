@@ -25,7 +25,8 @@ include 'backend/login-check.php';
         <div class="container">
             <div class="ofensiva-header">
                 <h1><img src="images/icones/fire2.svg" alt="fire" id="fire">Ofensiva</h1>
-                <h3>Bem-vindo à seção de ofensiva!</h3>
+                <h3>Sua ofensiva atual é <span id="ofensiva-atual"><?php echo $_SESSION['ofensiva_atual'] ?? 0; ?></span></h3>
+                <h3>Seu recorde é <span id="ofensiva-recorde"><?php echo $_SESSION['ofensiva_recorde'] ?? 0; ?></span></h3>
             </div>
             <div class="calendar-layout">
                 <!-- Calendar -->
