@@ -10,7 +10,7 @@ function atualiza_ofensiva($usuario_id, $ficha_id){
     
 }
 
-// FUNÇÃO DE RESPOSTA
+//FUNÇÃO DE RESPOSTA
 function responder($sucesso, $mensagem, $dados = []) {
     echo json_encode(array_merge([
         'sucesso' => $sucesso,
@@ -20,7 +20,7 @@ function responder($sucesso, $mensagem, $dados = []) {
     exit;
 }
 
-// VERIFICAR LOGIN
+//VERIFICAR LOGIN
 $usuario_id = $_SESSION['usuario_id'] ?? null;
 
 if (!$usuario_id) {
@@ -28,7 +28,7 @@ if (!$usuario_id) {
     responder(false, 'Usuário não autenticado.');
 }
 
-// RECEBER ID DA FICHA
+//RECEBER ID DA FICHA
 $ficha_id = filter_input(INPUT_GET, 'ficha_id', FILTER_VALIDATE_INT);
 
 if (!$ficha_id || $ficha_id <= 0) {
@@ -38,7 +38,7 @@ if (!$ficha_id || $ficha_id <= 0) {
 
 try {
 
-    // BUSCAR FICHA DO USUÁRIO
+    //BUSCAR FICHA DO USUÁRIO
     $sql = "SELECT id, nome
             FROM fichaTreino
             WHERE id = :id
@@ -58,7 +58,7 @@ try {
     }
 
 
-    // BUSCAR ATIVIDADES DA FICHA
+    //BUSCAR ATIVIDADES DA FICHA
     $sql = "SELECT
                 a.id,
                 a.nome,
@@ -72,7 +72,7 @@ try {
             INNER JOIN atividade_has_fichaTreino af
                 ON a.id = af.atividade_id
             WHERE af.fichaTreino_id = :ficha_id
-            ORDER BY a.id ASC";
+            ORDER BY ativft.ordem ASC, ativ.id ASC";
 
     $stmt = $pdo->prepare($sql);
 
@@ -82,7 +82,7 @@ try {
 
     $atividades = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // RETORNAR RESULTADO
+    //RETORNAR RESULTADO
     responder(true, 'Atividades carregadas.', [
         'ficha' => $ficha,
         'atividades' => $atividades

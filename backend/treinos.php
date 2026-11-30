@@ -14,8 +14,39 @@ if (!$usuario_id) {
         'sucesso' => false,
         'mensagem' => 'Usuário não autenticado.'
     ]);
-
     exit;
+}
+
+//REORGANIZAR ORDEM DAS ATIVIDADES
+function reorganizarOrdemFicha(PDO $pdo, int $ficha_id): void
+{
+    $sql = "
+        SELECT atividade_id
+        FROM atividade_has_fichaTreino
+        WHERE fichaTreino_id = :ficha_id
+        ORDER BY ordem ASC, atividade_id ASC
+    ";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':ficha_id' => $ficha_id]);
+    $atividades = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    $sql = "
+        UPDATE atividade_has_fichaTreino
+        SET ordem = :ordem
+        WHERE atividade_id = :atividade_id
+        AND fichaTreino_id = :ficha_id
+    ";
+
+    $stmt = $pdo->prepare($sql);
+
+    foreach ($atividades as $indice => $atividade_id) {
+        $stmt->execute([
+            ':ordem' => $indice + 1,
+            ':atividade_id' => $atividade_id,
+            ':ficha_id' => $ficha_id
+        ]);
+    }
 }
 
 //LISTAR TREINOS
@@ -62,12 +93,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             }
 
         //BUSCAR ATIVIDADES ASSOCIADAS À FICHA
-            $sql = "SELECT ativ.id, ativ.nome, ativ.descricao, ativ.series, ativ.repeticoes, ativ.tempoDescansoSegundos, ativ.tempo, ativ.peso
-                    FROM atividade ativ
-                    INNER JOIN atividade_has_fichaTreino ativft
+            $sql = "
+                SELECT
+                    ativ.id,
+                    ativ.nome,
+                    ativ.descricao,
+                    ativ.series,
+                    ativ.repeticoes,
+                    ativ.tempoDescansoSegundos,
+                    ativ.tempo,
+                    ativ.peso,
+                    ativft.ordem
+
+                FROM atividade ativ
+                INNER JOIN atividade_has_fichaTreino ativft
                     ON ativ.id = ativft.atividade_id
-                    WHERE ativft.fichaTreino_id = :ficha_id
-                    ORDER BY ativ.nome ASC"; 
+                WHERE ativft.fichaTreino_id = :ficha_id
+                ORDER BY ativft.ordem ASC, ativ.id ASC
+            ";
 
             $stmt = $pdo->prepare($sql);
 
@@ -100,6 +143,162 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
 //IDENTIFICAR AÇÃO
 $acao = $_POST['acao'] ?? '';
+
+//REORDENAR ATIVIDADES
+if ($acao === 'reordenar') {
+
+    $ficha_id = filter_var(
+        $_POST['ficha_id'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    $ordensRecebidas = $_POST['ordens'] ?? null;
+
+    if (
+        !$ficha_id ||
+        $ficha_id < 1 ||
+        !is_array($ordensRecebidas) ||
+        count($ordensRecebidas) === 0
+    ) {
+        http_response_code(400);
+        echo json_encode([
+            'sucesso' => false,
+            'mensagem' => 'Dados de ordenação inválidos.'
+        ]);
+        exit;
+    }
+
+    try {
+
+        //VERIFICAR SE PERTENCE AO USUÁRIO
+        $sql = "
+            SELECT id
+            FROM fichaTreino
+            WHERE id = :ficha_id
+            AND usuario_id = :usuario_id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            ':ficha_id' => $ficha_id,
+            ':usuario_id' => $usuario_id
+        ]);
+
+        if (!$stmt->fetch()) {
+            http_response_code(404);
+            echo json_encode([
+                'sucesso' => false,
+                'mensagem' => 'Ficha não encontrada.'
+            ]);
+            exit;
+        }
+
+        //VALIDAR OS IDS RECEBIDOS
+        $idsRecebidos = [];
+
+        foreach ($ordensRecebidas as $valor) {
+            if (!is_scalar($valor)) {
+                throw new InvalidArgumentException(
+                    'Lista de atividades inválida.'
+                );
+            }
+
+            $id = filter_var($valor, FILTER_VALIDATE_INT);
+
+            if ($id === false || $id < 1) {
+                throw new InvalidArgumentException(
+                    'Um dos IDs das atividades é inválido.'
+                );
+            }
+            $idsRecebidos[] = (int) $id;
+        }
+
+        //IMPEDIR IDS REPETIDOS
+        if (count($idsRecebidos) !== count(array_unique($idsRecebidos))) {
+            throw new InvalidArgumentException(
+                'A lista contém atividades repetidas.'
+            );
+        }
+
+        //BUSCAR AS ATIVIDADES QUE PERTENCEM A FICHA
+        $sql = "
+            SELECT atividade_id
+            FROM atividade_has_fichaTreino
+            WHERE fichaTreino_id = :ficha_id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':ficha_id' => $ficha_id]);
+
+        $idsAtuais = array_map(
+            'intval',
+            $stmt->fetchAll(PDO::FETCH_COLUMN)
+        );
+
+        //A LISTA RECEBIDA CONTÉM TODAS AS ATIVIDADES DA FICHA
+        $idsRecebidosOrdenados = $idsRecebidos;
+        sort($idsRecebidosOrdenados, SORT_NUMERIC);
+
+        sort($idsAtuais, SORT_NUMERIC);
+
+        if ($idsRecebidosOrdenados !== $idsAtuais) {
+            throw new InvalidArgumentException(
+                'A lista de atividades não corresponde à ficha.'
+            );
+        }
+
+        //ATUALIZAR ORDEM
+        $pdo->beginTransaction();
+
+        $sql = "
+            UPDATE atividade_has_fichaTreino
+            SET ordem = :ordem
+            WHERE atividade_id = :atividade_id
+            AND fichaTreino_id = :ficha_id
+        ";
+
+        $stmt = $pdo->prepare($sql);
+
+        foreach ($idsRecebidos as $indice => $atividade_id) {
+
+            $stmt->execute([
+                ':ordem' => $indice + 1,
+                ':atividade_id' => $atividade_id,
+                ':ficha_id' => $ficha_id
+            ]);
+        }
+        $pdo->commit();
+        echo json_encode([
+            'sucesso' => true,
+            'mensagem' => 'Ordem atualizada com sucesso.'
+        ]);
+
+    } catch (InvalidArgumentException $e) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        http_response_code(400);
+        echo json_encode([
+            'sucesso' => false,
+            'mensagem' => $e->getMessage()
+        ]);
+
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        error_log($e->getMessage());
+        http_response_code(500);
+        echo json_encode([
+            'sucesso' => false,
+            'mensagem' => 'Erro ao atualizar a ordem das atividades.'
+        ]);
+    }
+    exit;
+}
 
 //CRIAR ATIVIDADE
 if ($acao === 'criar') {
@@ -246,14 +445,34 @@ if ($acao === 'criar') {
 
         $atividade_id = (int) $pdo->lastInsertId();
 
-        //VINCULAR ATIVIDADE À FICHA
-        $sql = "INSERT INTO atividade_has_fichaTreino (atividade_id, fichaTreino_id)
-                VALUES (:atividade_id, :ficha_id)";
-        
+        //DESCOBRIR A PRÓXIMA POSIÇÃO
+        $sql = "
+            SELECT COALESCE(MAX(ordem), 0) + 1
+            FROM atividade_has_fichaTreino
+            WHERE fichaTreino_id = :ficha_id
+        ";
+
         $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([
+            ':ficha_id' => $ficha_id
+        ]);
+
+        $ordem = (int) $stmt->fetchColumn();
+
+        //VINCULAR ATIVIDADE A FICHA
+        $sql = "
+            INSERT INTO atividade_has_fichaTreino
+            (atividade_id, fichaTreino_id, ordem)
+            VALUES (:atividade_id, :ficha_id, :ordem)
+        ";
+
+        $stmt = $pdo->prepare($sql);
+
         $stmt->execute([
             ':atividade_id' => $atividade_id,
-            ':ficha_id' => $ficha_id
+            ':ficha_id' => $ficha_id,
+            ':ordem' => $ordem
         ]);
 
         $pdo->commit();
@@ -300,7 +519,7 @@ elseif ($acao === 'editar') {
     $tempo = $_POST['tempo'] ?? '';
     $peso = trim((string) ($_POST['peso'] ?? ''));
 
-    // VALIDAR IDENTIFICADORES E NOME
+    //VALIDAR IDENTIFICADORES E NOME
     if (
         !$id || $id < 1 ||
         !$ficha_id || $ficha_id < 1 ||
@@ -514,6 +733,8 @@ elseif ($acao === 'excluir') {
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute([':id' => $id]);
+
+        reorganizarOrdemFicha($pdo, $ficha_id);
 
         $pdo->commit();
 

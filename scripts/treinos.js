@@ -55,14 +55,17 @@ $(document).ready(function() {
                 }
 
                 container.find('.atividade-card').remove();
-                response.atividades.forEach(function(atividade) {
-
+                response.atividades.forEach(function(atividade, indice) {
+                    atualizarNumeracao();
                     const card = $(`
                         <div class="card atividade-card">
 
                             <div class="card-body">
 
-                                <h5 class="card-title"></h5>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="badge bg-secondary atividade-ordem"></span>
+                                    <h5 class="card-title mb-0"></h5>
+                                </div>
 
                                 <p class="atividade-descricao">
                                     <strong>Descrição:</strong>
@@ -72,6 +75,18 @@ $(document).ready(function() {
                                 <div class="atividade-detalhes"></div>
 
                                 <div class="atividade-acoes">
+
+                                    <button type="button"
+                                        class="btn btn-outline-secondary btn-sm mover-atividade subir-atividade"
+                                        aria-label="Mover atividade para cima">
+                                        ↑
+                                    </button>
+
+                                    <button type="button"
+                                        class="btn btn-outline-secondary btn-sm mover-atividade descer-atividade"
+                                        aria-label="Mover atividade para baixo">
+                                        ↓
+                                    </button>
 
                                     <button type="button"
                                         class="btn btn-primary btn-sm editar-atividade">
@@ -91,6 +106,7 @@ $(document).ready(function() {
                     card.attr('data-id', atividade.id);
 
                     card.find('.card-title').text(atividade.nome);
+                    card.find('.atividade-ordem').text(indice + 1);
 
                     //DESCRIÇÃO
                     card.find('.descricao-texto').text(
@@ -308,4 +324,111 @@ $(document).ready(function() {
 
     carregarAtividades();
 
+    //ATUALIZAR NUMERAÇÃO E ESTADO DOS BOTÕES
+    function atualizarNumeracao() {
+
+        const cards = container.find('.atividade-card');
+        const total = cards.length;
+
+        cards.each(function(indice) {
+            const card = $(this);
+
+            card.find('.atividade-ordem').text(indice + 1);
+
+            //PRIMEIRA ATIVIDADE NÃO SOBE
+            card.find('.subir-atividade').prop(
+                'disabled',
+                indice === 0
+            );
+
+            //ÚLTIMA ATIVIDADE NÃO DESCE
+            card.find('.descer-atividade').prop(
+                'disabled',
+                indice === total - 1
+            );
+        });
+    }
+
+    //SALVAR ORDEM NO BANCO
+    function salvarOrdem() {
+
+        const ids = container.find('.atividade-card').map(function() {
+            return $(this).attr('data-id');
+        }).get();
+        if (ids.length === 0) {
+            return;
+        }
+
+        //EVITAR NOVOS CLIQUES DURANTE O SALVAMENTO
+        container.find('.mover-atividade').prop('disabled', true);
+
+        $.ajax({
+            url: 'backend/treinos.php',
+            method: 'POST',
+            data: {
+                acao: 'reordenar',
+                ficha_id: fichaId,
+                ordens: ids
+            },
+
+            dataType: 'json',
+            success: function(response) {
+                if (!response.sucesso) {
+
+                    alert(
+                        response.mensagem ||
+                        'Erro ao atualizar a ordem.'
+                    );
+                    carregarAtividades();
+                    return;
+                }
+
+                atualizarNumeracao();
+            },
+            error: function(xhr) {
+                const resposta = xhr.responseJSON;
+                alert(
+                    resposta && resposta.mensagem ?
+                    resposta.mensagem :
+                    'Erro ao salvar a ordem das atividades.'
+                );
+                carregarAtividades();
+            }
+        });
+    }
+
+    //MOVER ATIVIDADE PARA CIMA
+    container.on('click', '.subir-atividade', function() {
+
+        const card = $(this).closest('.atividade-card');
+        const anterior = card.prevAll('.atividade-card').first();
+        if (!anterior.length) {
+            return;
+        }
+
+        //TROCAR POSIÇÃO NO HTML
+        card.insertBefore(anterior);
+        atualizarNumeracao();
+
+        //SALVAR NOVA
+        salvarOrdem();
+    });
+
+
+    //MOVER ATIVIDADE PARA BAIXO
+    container.on('click', '.descer-atividade', function() {
+
+        const card = $(this).closest('.atividade-card');
+        const proxima = card.nextAll('.atividade-card').first();
+        if (!proxima.length) {
+            return;
+        }
+
+        //TROCAR POSIÇÃO NO HTML
+        card.insertAfter(proxima);
+        atualizarNumeracao();
+
+        //SALVAR NOVA
+        salvarOrdem();
+    });
 });
