@@ -33,7 +33,9 @@ include 'backend/login-check.php';
         <div class="container d-flex justify-content-center align-items-center text-center flex-wrap">
             <div class="row">
                 <div>
-                    <img src="images/Profile_avatar_placeholder_large.png" id="ft-perfil">
+                    <img src="backend/pfp.php" id="ft-perfil">
+                    <input type="file" class="form-control mt-3" id="img-input" accept=".png, .jpg">
+                     
                 </div>
             </div>
             <div class="row">
