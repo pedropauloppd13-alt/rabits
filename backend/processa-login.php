@@ -38,7 +38,7 @@ try {
     $_SESSION['usuario_altura'] = $usuario['altura'];
     $_SESSION['ofensiva_atual'] = $ofensiva['ofensivaAtual'];
     $_SESSION['ofensiva_recorde'] = $ofensiva['recorde'];
-        
+    $_SESSION['ofensiva_intervalo'] = $ofensiva['intervaloDias'];
     echo 'sucesso';
 
 } catch (PDOException $e) {

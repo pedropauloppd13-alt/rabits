@@ -47,11 +47,14 @@ include 'backend/login-check.php';
                             <option value="10">Novembro</option>
                             <option value="11">Dezembro</option>
                             </select>
-                        <select class="date-selector" id="interval-selector" type="button" value="1">
+                        <select class="date-selector" id="interval-selector" type="button">
                             <option value="1">1</option>
                             <option value="2">2</option>
                             <option value="3">3</option>
                             <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
                         </select>
                     </div>
                     <!-- Importar biblioteca do calendário -->

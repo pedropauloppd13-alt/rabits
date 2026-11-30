@@ -7,11 +7,15 @@ function desenharOfensiva() {
     const primeiro_dia = new Date(ano, mes_num, 1).getDay();
 
     container.empty();
-
+    if(mes_num < 0 || mes_num > 11) {
+        console.error("Mês inválido selecionado:", mes_num);
+        return;
+    }
     $.ajax({
         url: "backend/dias-ofensiva.php",
         method: "GET",
-        dataType: "json"
+        dataType: "json",
+        data: {retornar: "dias"}
     }).done(function(response) {
         if (!response.success) {
             console.error(
@@ -56,12 +60,36 @@ function desenharOfensiva() {
     });
 }
 
-
+$("#month-selector").val(
+    new Date().getMonth());
 $("#month-selector").on("change", desenharOfensiva);
-
-$("#month-selector").val(new Date().getMonth());
-
+    $.ajax({
+    url: "backend/dias-ofensiva.php",
+    method: "GET",
+    dataType: "json",
+    data: {retornar: "get-intervalo"}
+}).done(function(response){
+    if(!response.success){
+        console.error("Erro ao atualizar intervalo:", response.message || "Resposta sem mensagem de erro.");
+    }
+    else{
+        $("#interval-selector").val(response.val);
+    }
+})
 
 $(document).ready(function() {
     desenharOfensiva();
 });
+
+$("#interval-selector").on("change", function(){
+    $.ajax({
+        url: "backend/dias-ofensiva.php",
+        method: "GET",
+        dataType: "json",
+        data: {retornar: "intervalo", num: $("#interval-selector").val()}
+    }).done(function(response){
+        if(!response.success){
+            console.error("Erro ao atualizar intervalo:", response.message || "Resposta sem mensagem de erro.");
+        }
+    })
+})
