@@ -21,13 +21,18 @@ try {
     $stmt->execute([':email' => $email]);
     $usuario = $stmt->fetch();
 
+    if (!$usuario || !password_verify($senha, $usuario['senha'])) {
+        exit('E-mail ou senha incorretos!');
+    }
+
     $sql = "SELECT * FROM ofensiva WHERE usuario_id = :usuario_id";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([':usuario_id' => $usuario['id']]);
     $ofensiva = $stmt->fetch();
 
-    if (!$usuario || !password_verify($senha, $usuario['senha'])) {
-        exit('E-mail ou senha incorretos!');
+    if (!$ofensiva) {
+        error_log('Registro de ofensiva ausente durante o login.');
+        exit('Erro ao processar login.');
     }
 
     $_SESSION['usuario_id'] = $usuario['id'];

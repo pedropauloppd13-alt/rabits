@@ -22,8 +22,13 @@ include 'backend/login-check.php';
     <?php include 'backend/config/database.php';?>
     <!--Main-->
     <main>
-        <div id="loggout">
-            <a href="backend/logout.php" class="btn btn-primary">Sair</a>
+        <div class="botoes">
+            <div id="loggout">
+                <a href="backend/logout.php" class="btn btn-primary">Sair</a>
+            </div>
+            <div id="exclude" >
+                <button class="btn btn-danger">Excluir Conta</button>
+            </div>
         </div>
         <div class="container d-flex justify-content-center align-items-center text-center flex-wrap">
             <div class="row">

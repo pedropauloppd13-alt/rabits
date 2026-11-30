@@ -4,16 +4,29 @@ main #loggout {
     margin: 0 0 0.75rem;
 }
 
-main #loggout .btn {
+main #loggout .btn, #exclude .btn {
     min-width: 90px;
     border-radius: 11px;
     font-weight: 650;
+}
+
+main #loggout .btn{
     background: var(--cor-sec);
 }
 
-main #loggout .btn:hover {
+main .botoes #loggout .btn:hover{
     transform: translateY(5px);
     background: var(--cor-ter);
+}
+main .botoes #exclude .btn:hover {
+    transform: translateY(5px);
+    background: #c44800;
+}
+
+main .botoes{
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row-reverse;
 }
 
 main>.container {

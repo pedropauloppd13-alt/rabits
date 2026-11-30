@@ -50,3 +50,10 @@ $('#edit-perfil').click(function() {
     $('#edit-perfil  img').attr('src', 'images/icones/check-lg.svg');
 });
 
+$("#exclude .btn").click(function(){
+    if(confirm("Vai apagar sua conta? Você perderá todas as suas fichas!")){
+        if(confirm("Sua conta será apagada para sempre, é muito tempo. \n\nContinuar?")){
+            location.href = "backend/excluir-conta.php";
+        }
+    }
+})
