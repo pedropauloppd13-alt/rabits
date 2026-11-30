@@ -59,7 +59,6 @@ function responder($sucesso, $mensagem, $dados = []) {
         'sucesso' => $sucesso,
         'mensagem' => $mensagem
     ], $dados));
-
     exit;
 }
 
@@ -103,18 +102,22 @@ try {
 
     //BUSCAR ATIVIDADES DA FICHA
     $sql = "SELECT
-                a.id,
-                a.nome,
-                a.descricao,
-                a.series,
-                a.repeticoes,
-                a.tempoDescansoSegundos,
-                a.tempo,
-                a.peso
-            FROM atividade a
-            INNER JOIN atividade_has_fichaTreino af
-                ON a.id = af.atividade_id
-            WHERE af.fichaTreino_id = :ficha_id
+            ativ.id,
+            ativ.nome,
+            ativ.descricao,
+            ativ.series,
+            ativ.repeticoes,
+            ativ.tempoDescansoSegundos,
+            ativ.tempo,
+            ativ.peso,
+            ativft.ordem
+
+            FROM atividade_has_fichaTreino ativft
+
+            INNER JOIN atividade ativ
+                ON ativ.id = ativft.atividade_id
+
+            WHERE ativft.fichaTreino_id = :ficha_id
             ORDER BY ativft.ordem ASC, ativ.id ASC";
 
     $stmt = $pdo->prepare($sql);
