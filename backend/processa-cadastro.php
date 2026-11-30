@@ -30,7 +30,33 @@ try {
         ':email' => $email
     ]);
 
+
+
+} catch (PDOException $e) {
+    if ($e->getCode() === '23000') {
+        exit('E-mail já cadastrado!');
+    }
+
+    error_log($e->getMessage());
+    exit('Erro ao cadastrar.');
+}
+
+try {
+    $sql = "INSERT INTO ofensiva
+            (usuario_id)
+            VALUES
+            (:usuario_id)";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        ':usuario_id' => $pdo->lastInsertId()
+    ]);
+
+
     echo 'sucesso';
+
+
 
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {

@@ -1,0 +1,432 @@
+main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+}
+
+
+/* Grade de atividades */
+
+.atividades-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    align-content: start;
+    align-items: stretch;
+    gap: clamp(1rem, 2.2vw, 1.35rem);
+    width: 100%;
+    max-width: 1180px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(0.25rem, 1vw, 0.75rem);
+}
+
+.atividades-container>.d-flex {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 !important;
+}
+
+.atividades-container h2 {
+    margin: 0 0 0.35rem;
+    color: var(--cor-quin);
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.atividades-container>.d-flex p {
+    margin: 0;
+    color: var(--cor-quar);
+}
+
+.atividades-container>.atividade-card,
+.atividades-container>#criar-atividade-card {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 230px;
+    height: auto;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--rabits-border, #dce7ed);
+    border-radius: 19px;
+    background: var(--rabits-surface, #ffffff);
+    box-shadow: var(--rabits-shadow, 0 12px 30px rgba(28, 61, 78, 0.10));
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.atividades-container>.atividade-card:hover,
+.atividades-container>#criar-atividade-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--cor-quin);
+    box-shadow: 0 16px 32px rgba(28, 61, 78, 0.14);
+}
+
+
+/* Cards -> JS */
+
+.atividade-card .card-body {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    padding: 1.25rem;
+}
+
+.atividade-card .card-title {
+    margin: 0;
+    color: var(--cor-sec);
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.atividade-card .atividade-descricao {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    color: var(--rabits-muted, #6c8190);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.atividade-card .atividade-descricao strong {
+    flex: 0 0 auto;
+    color: var(--rabits-text, #233746);
+}
+
+.atividade-card .descricao-texto {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Informações opcionais */
+
+.atividade-card .atividade-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    margin-top: 0.1rem;
+}
+
+.atividade-card .atividade-meta {
+    margin: 0;
+    color: var(--rabits-text, #233746);
+    font-size: 0.92rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.atividade-card .atividade-acoes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+
+.atividade-card .atividade-acoes .btn {
+    min-width: 96px;
+    border-radius: 10px;
+}
+
+
+/* Card Add Atividade */
+
+.atividades-container>#criar-atividade-card {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 2px dashed var(--cor-sec);
+    color: var(--cor-sec);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#criar-atividade-card .card-img-overlay {
+    position: static;
+    inset: auto;
+    padding: 0;
+    color: inherit;
+    text-align: center;
+}
+
+#criar-atividade-card .card-title {
+    margin: 0;
+    color: var(--cor-sec);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+#criar-atividade-card>.card-img-top {
+    display: block;
+    width: 62px;
+    max-width: 100%;
+    height: 62px;
+    max-height: none;
+    border: 0;
+    object-fit: contain;
+}
+
+
+/* Botão Iniciar Treino */
+
+#iniciar {
+    display: block;
+    align-self: center;
+    width: min(100%, 280px);
+    padding: 1rem;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px var(--cor-quin);
+    font-weight: 700;
+    text-align: center;
+    background: linear-gradient(145deg, var(--cor-pri) 0%, var(--cor-ter) 100%);
+}
+
+#iniciar:hover,
+#iniciar:focus-visible {
+    transform: translateY(5px);
+    background: linear-gradient(145deg, var(--cor-ter) 0%, var(--cor-pri) 100%);
+    box-shadow: 0 8px 18px var(--cor-quin);
+}
+
+
+/* Modal Criar Atividade */
+
+#dialog-criar-atividade .modal-dialog {
+    width: calc(100% - 1.5rem);
+    max-width: 620px;
+    margin: 0.75rem auto;
+}
+
+#dialog-criar-atividade .modal-content {
+    max-height: calc(100dvh - 1.5rem);
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 20px 55px rgba(16, 36, 50, 0.22);
+}
+
+#dialog-criar-atividade .modal-header,
+#dialog-criar-atividade .modal-footer {
+    flex-shrink: 0;
+    padding: 1rem 1.25rem;
+    border-color: #e8eef2;
+}
+
+#dialog-criar-atividade .modal-title {
+    color: var(--rabits-text);
+    font-weight: 750;
+}
+
+#dialog-criar-atividade .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1.25rem;
+}
+
+#dialog-criar-atividade .form-control {
+    min-width: 0;
+    border-color: #cbd9e1;
+    border-radius: 10px;
+}
+
+#dialog-criar-atividade .form-control:focus {
+    border-color: var(--cor-pri);
+    box-shadow: 0 0 0 0.2rem var(--cor-quin);
+}
+
+#dialog-criar-atividade .modal-body>.container {
+    display: grid;
+    grid-template-columns: minmax(90px, 0.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    width: 100%;
+    max-width: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+#dialog-criar-atividade .modal-body>.container>.row {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+}
+
+#dialog-criar-atividade .modal-body>.container>.row.col-2 {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+#dialog-criar-atividade .modal-body>.container>.row.col-10 {
+    grid-column: 2;
+    display: block;
+}
+
+#dialog-criar-atividade .config-atividade {
+    width: 100%;
+    min-width: 0;
+}
+
+#dialog-criar-atividade .modal-footer .btn {
+    min-width: 100px;
+    border-radius: 10px;
+}
+
+
+/* Botões */
+
+.atividade-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-top: 1.2rem;
+}
+
+.atividade-acoes button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 105px;
+    min-height: 38px;
+    padding: 0.55rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.atividade-acoes .editar-atividade {
+    background: #e4f3fa;
+    color: #236782;
+    border-color: #b8dce9;
+}
+
+.atividade-acoes .editar-atividade:hover {
+    background: #cce9f5;
+    color: #174d65;
+    border-color: #86c4dc;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(35, 103, 130, 0.15);
+}
+
+.atividade-acoes .excluir-atividade {
+    background: #fff0f0;
+    color: #bd3737;
+    border-color: #f0c4c4;
+}
+
+.atividade-acoes .excluir-atividade:hover {
+    background: #fbdada;
+    color: #922525;
+    border-color: #e9a1a1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(189, 55, 55, 0.15);
+}
+
+.atividade-acoes button:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.atividade-acoes button:focus-visible {
+    outline: 3px solid var(--cor-pri);
+    outline-offset: 3px;
+}
+
+
+/*Media Queries*/
+
+@media (max-width: 767.98px) {
+    .atividades-container {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+        gap: 1rem;
+        padding: 0;
+    }
+    .atividades-container>.atividade-card,
+    .atividades-container>#criar-atividade-card {
+        min-height: 190px;
+    }
+    #dialog-criar-atividade .modal-body {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .atividades-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .atividade-card .card-body {
+        padding: 1rem;
+    }
+    #dialog-criar-atividade .modal-dialog {
+        width: calc(100% - 1rem);
+        margin: 0.5rem auto;
+    }
+    #dialog-criar-atividade .modal-content {
+        max-height: calc(100dvh - 1rem);
+    }
+    #dialog-criar-atividade .modal-body>.container {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+    #dialog-criar-atividade .modal-body>.container>.row.col-2,
+    #dialog-criar-atividade .modal-body>.container>.row.col-10 {
+        grid-column: 1;
+    }
+    #dialog-criar-atividade .modal-body>.container>.row.col-2 {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .atividade-acoes {
+        gap: 0.6rem;
+    }
+    .atividade-acoes button {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (hover: none) {
+    .atividades-container>.atividade-card:hover,
+    .atividades-container>#criar-atividade-card:hover {
+        transform: none;
+    }
+}

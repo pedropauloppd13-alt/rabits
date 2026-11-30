@@ -2,7 +2,7 @@
 include 'backend/login-check.php';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
@@ -16,22 +16,17 @@ include 'backend/login-check.php';
 </head>
 
 <body class="d-flex flex-column">
-    <!--Navbar-->
-    <div class="barra-de-nav" id="nav-principal">
-        <a class="title" href="index.php">RABITS</a>
-        <a class="nav-bnt-selec" id="bnt-inicial" href="inicio.php"><img src="images/icones/rabit.svg" alt="Rabbit Icon"></a>
-        <a class="nav-bnt" id="bnt-ficha" href="fichas.php"><img src="images/icones/card-list.svg" alt="Card List Icon"></a>
-        <a class="nav-bnt" id="bnt-ofensiva" href="ofensiva.php"><img src="images/icones/fire.svg" alt="Fire Icon"></a>
-        <a class="nav-bnt" id="bnt-perfil" href="perfil.php"><img src="images/icones/person-fill.svg" alt="Profile Icon"></a>
-    </div>
-    <!--Main-->
+   <!--Navbar-->
+    <?php include 'nav.php'?>
+     <!--Main-->
     <main>
 
         <!--Ofensiva-->
         <div class="container">
             <div class="ofensiva-header">
                 <h1><img src="images/icones/fire2.svg" alt="fire" id="fire">Ofensiva</h1>
-                <h3>Bem-vindo à seção de ofensiva!</h3>
+                <h3>Sua ofensiva atual é <span id="ofensiva-atual"><?php echo $_SESSION['ofensiva_atual'] ?? 0; ?></span></h3>
+                <h3>Seu recorde é <span id="ofensiva-recorde"><?php echo $_SESSION['ofensiva_recorde'] ?? 0; ?></span></h3>
             </div>
             <div class="calendar-layout">
                 <!-- Calendar -->
@@ -52,6 +47,12 @@ include 'backend/login-check.php';
                             <option value="10">Novembro</option>
                             <option value="11">Dezembro</option>
                             </select>
+                        <select class="date-selector" id="interval-selector" type="button" value="1">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
                     </div>
                     <!-- Importar biblioteca do calendário -->
                     <div class="date-nav-and-indicators">
