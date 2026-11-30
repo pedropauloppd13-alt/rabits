@@ -12,6 +12,7 @@ include 'backend/login-check.php';
     <link rel="stylesheet" href="styles/minhas-cores-claro.css">
     <link rel="stylesheet" href="styles/style.css">
     <link rel="stylesheet" href="styles/ofensiva.css">
+    <script src="scripts/jquery-4.0.0.min.js"></script>
 </head>
 
 <body class="d-flex flex-column">
@@ -45,6 +46,12 @@ include 'backend/login-check.php';
                             <option value="10">November</option>
                             <option value="11">December</option>
                             </select>
+                        <select class="date-selector" id="interval-selector" type="button" value="1">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
                     </div>
                     <!-- Importar biblioteca do calendário -->
                     <div class="date-nav-and-indicators">

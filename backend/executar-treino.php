@@ -6,8 +6,42 @@ require_once __DIR__ . '/config/database.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-function atualiza_ofensiva($usuario_id, $ficha_id){
-    
+function atualiza_ofensiva(){
+    global $pdo;
+    try {
+        $sql = "SELECT id FROM ofensiva WHERE usuario_id = :usuario_id";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':usuario_id' => $_SESSION['usuario_id']]);
+        $ofensiva_id = $stmt->fetchColumn();
+    } catch (PDOException $e) {
+        responder(false, 'Erro ao buscar a ofensiva do usuário.');
+    }
+
+    try { 
+        $sql = "SELECT * FROM dia_has_ofensiva WHERE dia_treino >= CURDATE()
+        AND dia_treino < CURDATE() + INTERVAL 1 DAY 
+        AND ofensiva_id = :ofensiva_id";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+        if ($stmt->rowCount() > 0) {
+        } else {
+            $sql = "INSERT INTO dia_has_ofensiva (dia_treino, ofensiva_id) VALUES (CURDATE(), :ofensiva_id)";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+        } 
+    } catch (PDOException $e) {
+        responder(false, 'Erro ao atualizar os dias da ofensiva.');
+    }
+
+    $sql = "SELECT * FROM dia_has_ofensiva WHERE dia_treino > CURDATE()- 
+    INTERVAL (SELECT intervaloDias FROM ofensiva WHERE id = :ofensiva_id) DAY AND ofensiva_id = :ofensiva_id";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+    if( $stmt->rowCount() > 0) {
+        $sql = "UPDATE ofensiva SET ofensivaAtual = ofensivaAtual + 1 WHERE id = :ofensiva_id";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':ofensiva_id' => $ofensiva_id]);
+    }
 }
 
 // FUNÇÃO DE RESPOSTA
@@ -33,7 +67,7 @@ $ficha_id = filter_input(INPUT_GET, 'ficha_id', FILTER_VALIDATE_INT);
 
 if (!$ficha_id || $ficha_id <= 0) {
     http_response_code(400);
-    responder(false, 'Ficha inválida.');
+    responder(false, 'Ficha inválida.' . $ficha_id);
 }
 
 try {
@@ -54,7 +88,7 @@ try {
 
     if (!$ficha) {
         http_response_code(404);
-        responder(false, 'Ficha não encontrada.');
+        responder(false, 'Ficha não encontrada.' . $ficha_id);
     }
 
 
@@ -82,15 +116,19 @@ try {
 
     $atividades = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    atualiza_ofensiva();
+
     // RETORNAR RESULTADO
     responder(true, 'Atividades carregadas.', [
         'ficha' => $ficha,
         'atividades' => $atividades
     ]);
-
 } catch (PDOException $e) {
     http_response_code(500);
-    responder(false, 'Erro ao carregar as atividades.');
+    responder(false, 'Erro ao carregar as atividades.' . $e->getMessage());
+} catch (RuntimeException $e) {
+    http_response_code(404);
+    responder(false, 'Ficha não encontrada.' . $ficha_id);
 }
 
 ?>

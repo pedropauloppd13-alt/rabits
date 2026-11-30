@@ -170,6 +170,7 @@ main>.container {
     height: 54px;
     align-items: center;
     justify-content: center;
+    border-radius: 12px;
 }
 
 .calendar .day-item {
@@ -204,6 +205,9 @@ main>.container {
     background: #e8f4f9;
 }
 
+.calendar .completed:hover .day-number {
+    background: var(--cor-sec);
+}
 .calendar .day-item.treino-feito .day-number,
 .calendar .day-item.day-active.treino-feito .day-number {
     border-radius: 50%;
@@ -314,6 +318,19 @@ main>.container {
     height: 1px;
     border-top: 1px dashed #cbd9e1;
 }
+
+.completed{
+    background: var(--cor-pri);
+    color: #ffffff;
+}
+
+.completed .day-number {
+    background: var(--cor-pri);
+    color: #ffffff;
+    
+}
+
+
 
 @media (max-width: 960px) {
     .calendar-layout {
