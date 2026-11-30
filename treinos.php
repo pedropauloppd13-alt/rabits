@@ -68,12 +68,12 @@
                         <div class="container">
                             <div class="row col-2">
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="tipo" id="series" value="series">
+                                    <input class="form-check-input" type="radio" name="tipo" id="series" value="series" checked>
                                     <label class="form-check-label" for="series">Séries</label>
                                 </div>
 
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="tipo" id="tempo" value="tempo">
+                                    <input class="form-check-input" type="radio" name="tipo" id="tempo" value="tempo" >
                                     <label class="form-check-label" for="tempo">Tempo</label>
                                 </div>
 

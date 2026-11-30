@@ -12,6 +12,7 @@ include 'backend/login-check.php';
     <link rel="stylesheet" href="styles/minhas-cores-claro.css">
     <link rel="stylesheet" href="styles/style.css">
     <link rel="stylesheet" href="styles/ofensiva.css">
+    <script src="scripts/jquery-4.0.0.min.js"></script>
 </head>
 
 <body class="d-flex flex-column">
@@ -24,7 +25,8 @@ include 'backend/login-check.php';
         <div class="container">
             <div class="ofensiva-header">
                 <h1><img src="images/icones/fire2.svg" alt="fire" id="fire">Ofensiva</h1>
-                <h3>Bem-vindo à seção de ofensiva!</h3>
+                <h3>Sua ofensiva atual é <span id="ofensiva-atual"><?php echo $_SESSION['ofensiva_atual'] ?? 0; ?></span></h3>
+                <h3>Seu recorde é <span id="ofensiva-recorde"><?php echo $_SESSION['ofensiva_recorde'] ?? 0; ?></span></h3>
             </div>
             <div class="calendar-layout">
                 <!-- Calendar -->
@@ -45,6 +47,12 @@ include 'backend/login-check.php';
                             <option value="10">November</option>
                             <option value="11">December</option>
                             </select>
+                        <select class="date-selector" id="interval-selector" type="button" value="1">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
                     </div>
                     <!-- Importar biblioteca do calendário -->
                     <div class="date-nav-and-indicators">
