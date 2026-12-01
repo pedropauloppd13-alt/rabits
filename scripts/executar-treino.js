@@ -4,6 +4,8 @@ $(document).ready(function() {
     let totalEtapas = 0;
     let etapasConcluidas = 0;
     let cronometro = null;
+    let cronometroAtividade = null;
+    let botaoAtividadeEmAndamento = null;
 
     //VERIFICAR HTML
 
@@ -119,19 +121,19 @@ $(document).ready(function() {
             }
 
             card.find('.exercicio-info').text(detalhes);
-
             const series = card.find('.series');
 
             if (porTempo) {
+                const duracao = Number(atividade.tempo);
                 series.append(`
                     <button type="button"
-                        class="serie"
-                        data-indice="${indice}">
-                        Concluir atividade
+                        class="serie serie-tempo"
+                        data-indice="${indice}"
+                        data-tempo="${duracao}">
+                        Iniciar ${formatarTempo(duracao)}
                     </button>
                 `);
             } else {
-
                 for (let i = 1; i <= quantidade; i++) {
                     series.append(`
                         <button type="button"
@@ -184,8 +186,25 @@ $(document).ready(function() {
     $('#lista-exercicios').on('click', '.serie', function() {
 
         const botao = $(this);
-
         if (botao.prop('disabled')) return;
+
+        if (
+            cronometroAtividade !== null &&
+            !botao.is(botaoAtividadeEmAndamento)
+        ) {
+            return;
+        }
+
+        //ATIV POR TEMPO?
+        if (botao.hasClass('serie-tempo')) {
+
+            const indice = Number(botao.data('indice'));
+            const duracao = Number(botao.data('tempo'));
+
+            iniciarCronometroAtividade(botao, indice, duracao);
+
+            return;
+        }
 
         botao.prop('disabled', true);
         botao.addClass('concluida');
@@ -286,6 +305,52 @@ $(document).ready(function() {
     $('#pular-descanso').click(function() {
         encerrarDescanso();
     });
+
+    //FORMATAR TEMPO
+    function formatarTempo(segundos) {
+        const minutos = Math.floor(segundos / 60);
+        const segundosRestantes = segundos % 60;
+
+        return `${String(minutos).padStart(2, '0')}:${String(segundosRestantes).padStart(2, '0')}`;
+    }
+
+    //CRONÔMETRO DE ATIVIDADE TEMPO
+    function iniciarCronometroAtividade(botao, indice, duracao) {
+        let restante = duracao;
+        botaoAtividadeEmAndamento = botao;
+
+        botao.prop('disabled', true);
+        botao.text(`Tempo: ${formatarTempo(restante)}`);
+
+        cronometroAtividade = setInterval(function() {
+            restante--;
+
+            if (restante > 0) {
+                botao.text(`Tempo: ${formatarTempo(restante)}`);
+                return;
+            }
+
+            clearInterval(cronometroAtividade);
+            cronometroAtividade = null;
+            botaoAtividadeEmAndamento = null;
+
+            botao
+                .addClass('concluida')
+                .text('Concluído ✓');
+
+            atividades[indice].concluida = true;
+            etapasConcluidas++;
+            atualizarProgresso();
+
+            //DESCANSO
+            const descanso = Number(atividades[indice].tempoDescansoSegundos);
+
+            if (descanso > 0) {
+                iniciarDescanso(descanso);
+            }
+
+        }, 1000);
+    }
 
     //FECHAR TREINO
     $('#fechar-treino').click(function() {

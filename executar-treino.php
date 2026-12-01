@@ -17,6 +17,7 @@ if (!$ficha_id || $ficha_id <= 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Treino</title>
+    <link rel="stylesheet" href="styles/minhas-cores-claro.css">
     <link rel="stylesheet" href="styles/executar-treino.css">
 </head>
 

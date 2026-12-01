@@ -130,7 +130,7 @@ try {
 
     atualiza_ofensiva();
 
-    // RETORNAR RESULTADO
+    //RETORNAR RESULTADO
     responder(true, 'Atividades carregadas.', [
         'ficha' => $ficha,
         'atividades' => $atividades
