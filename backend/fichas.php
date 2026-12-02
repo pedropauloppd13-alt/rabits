@@ -5,7 +5,7 @@ require_once __DIR__ . '/config/database.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-// VERIFICAR AUTENTICAÇÃO
+//VERIFICAR AUTENTICAÇÃO
 $usuario_id = $_SESSION['usuario_id'] ?? null;
 
 if (!$usuario_id) {
@@ -19,7 +19,7 @@ if (!$usuario_id) {
     exit;
 }
 
-// LISTAR FICHAS (GET)
+//LISTAR FICHAS (GET)
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
     if (($_GET['acao'] ?? '') === 'listar') {
@@ -67,10 +67,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 }
 
-// IDENTIFICAR AÇÃO
+//IDENTIFICAR AÇÃO
 $acao = $_POST['acao'] ?? '';
 
-// CRIAR FICHA
+//CRIAR FICHA
 if ($acao === 'criar') {
 
     // RECEBER E VALIDAR DADOS
@@ -245,6 +245,15 @@ elseif ($_POST['acao'] === 'excluir') {
             exit;
         }
 
+        // Guardar os ids das atividades da ficha (antes de apagar os vínculos)
+        $sql = "SELECT atividade_id
+                FROM atividade_has_fichaTreino
+                WHERE fichaTreino_id = :id";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $atividades = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
         // Excluir vínculos com atividades
         $sql = "DELETE FROM atividade_has_fichaTreino
                 WHERE fichaTreino_id = :id";
@@ -262,13 +271,29 @@ elseif ($_POST['acao'] === 'excluir') {
             ':usuario_id' => $usuario_id
         ]);
 
+        // Excluir as atividades que ficaram sem ficha
+        $sql = "DELETE FROM atividade
+                WHERE id = :id
+                AND NOT EXISTS (
+                    SELECT 1 FROM atividade_has_fichaTreino
+                    WHERE atividade_id = :id2
+                )";
+
+        $stmt = $pdo->prepare($sql);
+
+        foreach ($atividades as $atividade_id) {
+            $stmt->execute([
+                ':id' => $atividade_id,
+                ':id2' => $atividade_id
+            ]);
+        }
         $pdo->commit();
 
         echo json_encode([
             'sucesso' => true,
             'mensagem' => 'Ficha excluída com sucesso.'
         ]);
-
+        
     } catch (PDOException $e) {
 
         if ($pdo->inTransaction()) {
